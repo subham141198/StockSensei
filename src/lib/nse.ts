@@ -17,11 +17,15 @@ export async function getStockDetails(ticker: string) {
   }
 }
 
-export async function getStockHistoricalData(ticker: string) {
+export async function getStockHistoricalData(
+    ticker: string,
+    dateStart?: Date,
+    dateEnd?: Date
+    ) {
     noStore();
     try {
-        const toDate = new Date();
-        const fromDate = subYears(toDate, 1);
+        const toDate = dateEnd || new Date();
+        const fromDate = dateStart || subYears(toDate, 1);
 
         const history = await nseIndia.getEquityHistoricalData(ticker, {
             start: fromDate,
