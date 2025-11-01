@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from './ui/skeleton';
+import { cn } from '@/lib/utils';
 
 async function Chart({ ticker }: { ticker: string }) {
   const history = await getStockHistoricalData(ticker);
