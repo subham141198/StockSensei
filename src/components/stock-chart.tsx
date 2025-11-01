@@ -3,19 +3,20 @@
 import { format, isValid } from 'date-fns';
 import {
   Area,
-  AreaChart,
   Bar,
-  BarChart,
-  CartesianGrid,
+  ComposedChart,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  ComposedChart,
+  CartesianGrid,
 } from 'recharts';
 import {
   ChartContainer,
   ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
 } from '@/components/ui/chart';
 
 interface StockData {
@@ -102,7 +103,10 @@ export function StockChart({ data }: { data: StockData[] }) {
                         formatter={(value, name) => {
                             if (typeof value !== 'number') return value;
                             if (name === 'volume') return formatBillion(value);
-                            return `₹${value.toLocaleString('en-IN')}`;
+                            return `₹${value.toLocaleString('en-IN', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2,
+                            })}`;
                         }}
                         labelFormatter={(label) => {
                           const date = new Date(label);
@@ -112,6 +116,7 @@ export function StockChart({ data }: { data: StockData[] }) {
                     />
                     }
                 />
+                <ChartLegend content={<ChartLegendContent />} />
                 <Area
                     yAxisId="left"
                     dataKey="close"
