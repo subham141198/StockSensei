@@ -16,15 +16,15 @@ import {
 } from '@/components/ui/chart';
 
 interface StockData {
-  _id: string;
-  EOD_CLOSE_PRICE: number;
+  date: string;
+  close: number;
 }
 
 export function StockChart({ data }: { data: StockData[] }) {
   const chartData = data
     .map((item) => ({
-      date: new Date(item._id),
-      close: item.EOD_CLOSE_PRICE,
+      date: new Date(item.date),
+      close: item.close,
     }))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
@@ -65,7 +65,7 @@ export function StockChart({ data }: { data: StockData[] }) {
                         </div>
                     </>
                     )}
-                    labelFormatter={(label) => format(label, 'PP')}
+                    labelFormatter={(label) => format(new Date(label), 'PP')}
                     indicator="dot"
                 />
                 }
