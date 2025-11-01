@@ -47,6 +47,7 @@ export async function StockDetails({ ticker }: { ticker: string }) {
   const { info, priceInfo, metadata } = details;
   const isPositive = priceInfo.change > 0;
   const riskZone = isPositive ? 'green' : 'red';
+  const marketCapValue = typeof info.marketCap === 'string' ? parseFloat(info.marketCap.replace(/,/g, '')) : info.marketCap;
   
   return (
     <div className="space-y-6">
@@ -103,7 +104,7 @@ export async function StockDetails({ ticker }: { ticker: string }) {
         />
         <StockSummaryCard
           title="Market Cap"
-          value={`₹${(info.marketCap / 100).toFixed(2)} Cr`}
+          value={`₹${(marketCapValue / 100).toFixed(2)} Cr`}
           icon={DollarSign}
         />
       </div>
