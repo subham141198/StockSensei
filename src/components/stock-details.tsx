@@ -109,29 +109,27 @@ export async function StockDetails({ ticker }: { ticker: string }) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Price History (1Y)</CardTitle>
-            <CardDescription>
-              Closing price over the last year.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Suspense fallback={<ChartFallback />}>
-                <Chart ticker={ticker} />
-            </Suspense>
-          </CardContent>
-        </Card>
-
-        <div className="space-y-4 lg:col-span-2">
-            <Suspense fallback={<AIFallback />}>
-                <MarketSentiment ticker={ticker} />
-            </Suspense>
-            <Suspense fallback={<AIFallback />}>
-                <BuySellSignal ticker={ticker} />
-            </Suspense>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Price History (1Y)</CardTitle>
+          <CardDescription>
+            Closing price and volume over the last year.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Suspense fallback={<ChartFallback />}>
+              <Chart ticker={ticker} />
+          </Suspense>
+        </CardContent>
+      </Card>
+      
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Suspense fallback={<AIFallback />}>
+            <MarketSentiment ticker={ticker} />
+        </Suspense>
+        <Suspense fallback={<AIFallback />}>
+            <BuySellSignal ticker={ticker} />
+        </Suspense>
       </div>
     </div>
   );
