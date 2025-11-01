@@ -2,8 +2,10 @@
 
 import { NseIndia } from 'stock-nse-india';
 import { unstable_noStore as noStore } from 'next/cache';
+import alpha from 'alphavantage';
 
 const nseIndia = new NseIndia();
+const alphaVantage = alpha({ key: process.env.ALPHA_VANTAGE_API_KEY! });
 
 export async function getStockDetails(ticker: string) {
   noStore();
@@ -19,22 +21,23 @@ export async function getStockDetails(ticker: string) {
 export async function getStockHistoricalData(ticker: string) {
     noStore();
     try {
-        const today = new Date();
-        const oneYearAgo = new Date(today);
-        oneYearAgo.setFullYear(today.getFullYear() - 1);
-        
-        const data = await nseIndia.getEquityHistoricalData(ticker, {
-            start: oneYearAgo,
-            end: today
-        });
-        
-        return data.map(item => ({
-            date: item.EOD_TIMESTAMP,
-            open: item.EOD_OPEN_PRICE,
-            high: item.EOD_HIGH_PRICE,
-            low: item.EOD_LOW_PRICE,
-            close: item.EOD_CLOSE_PRICE,
-            volume: item.EOD_TRADE_QUANTITY,
+        // AlphaVantage expects a slightly different ticker format for Indian stocks.
+        const avTicker = `${ticker}.BSE`;
+        const data = await alphaVantage.data.daily(avTicker, 'compact', 'json');
+
+        const timeSeries = data['Time Series (Daily)'];
+        if (!timeSeries) {
+            console.error(`No historical data found for ${ticker} (${avTicker}) from Alpha Vantage.`);
+            return [];
+        }
+
+        return Object.entries(timeSeries).map(([date, values]) => ({
+            date: date,
+            open: parseFloat(values['1. open']),
+            high: parseFloat(values['2. high']),
+            low: parseFloat(values['3. low']),
+            close: parseFloat(values['4. close']),
+            volume: parseInt(values['5. volume']),
         })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     } catch (error) {
