@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   TrendingDown,
   TrendingUp,
+  Briefcase,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from './ui/skeleton';
@@ -48,8 +49,6 @@ export async function StockDetails({ ticker }: { ticker: string }) {
 
   const { info, priceInfo, metadata } = details;
   const isPositive = priceInfo.change > 0;
-  const riskZone = isPositive ? 'green' : 'red';
-  const marketCapValue = typeof info.marketCap === 'string' ? parseFloat(info.marketCap.replace(/,/g, '')) : info.marketCap;
   
   return (
     <div className="space-y-6">
@@ -89,7 +88,6 @@ export async function StockDetails({ ticker }: { ticker: string }) {
           title="Day's High / Low"
           value={`₹${priceInfo.intraDayHighLow.max} / ₹${priceInfo.intraDayHighLow.min}`}
           icon={Activity}
-          change={riskZone === 'green' ? 'In Green Zone' : 'In Red Zone'}
           isPositive={isPositive}
         />
         <StockSummaryCard
@@ -105,9 +103,9 @@ export async function StockDetails({ ticker }: { ticker: string }) {
           change={`on ${format(new Date(priceInfo.weekHighLow.minDate), 'dd MMM yyyy')}`}
         />
         <StockSummaryCard
-          title="Market Cap"
-          value={`₹${(marketCapValue / 100).toFixed(2)} Cr`}
-          icon={DollarSign}
+          title="Industry"
+          value={info.industry}
+          icon={Briefcase}
         />
       </div>
 
