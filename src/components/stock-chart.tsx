@@ -49,6 +49,10 @@ export function StockChart({ data }: { data: StockData[] }) {
         return value.toString();
     }
 
+  if (!chartData || chartData.length === 0) {
+    return <div className="flex h-[400px] items-center justify-center text-muted-foreground">No historical data available.</div>;
+  }
+
   return (
     <ChartContainer 
         config={{
