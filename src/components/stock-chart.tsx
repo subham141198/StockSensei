@@ -75,7 +75,10 @@ export function StockChart({ data }: { data: StockData[] }) {
                 <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis
                     dataKey="date"
-                    tickFormatter={(value) => format(value, 'MMM yy')}
+                    tickFormatter={(value) => {
+                        const date = new Date(value);
+                        return isValid(date) ? format(date, 'MMM yy') : '';
+                    }}
                     tickLine={false}
                     axisLine={false}
                     padding={{ left: 20, right: 20 }}
