@@ -2,10 +2,9 @@
 
 import { NseIndia } from 'stock-nse-india';
 import { unstable_noStore as noStore } from 'next/cache';
-import alpha from 'alphavantage';
+import { subYears, format } from 'date-fns';
 
 const nseIndia = new NseIndia();
-const alphaVantage = alpha({ key: process.env.ALPHA_VANTAGE_API_KEY! });
 
 export async function getStockDetails(ticker: string) {
   noStore();
@@ -21,24 +20,27 @@ export async function getStockDetails(ticker: string) {
 export async function getStockHistoricalData(ticker: string) {
     noStore();
     try {
-        // AlphaVantage expects a slightly different ticker format for Indian stocks.
-        const avTicker = `${ticker}.BSE`;
-        const data = await alphaVantage.data.daily(avTicker, 'compact', 'json');
+        const toDate = new Date();
+        const fromDate = subYears(toDate, 1);
 
-        const timeSeries = data['Time Series (Daily)'];
-        if (!timeSeries) {
-            console.error(`No historical data found for ${ticker} (${avTicker}) from Alpha Vantage.`);
+        const history = await nseIndia.getEquityHistoricalData(ticker, {
+            start: fromDate,
+            end: toDate,
+        });
+
+        if (!history || history.length === 0) {
+            console.error(`No historical data found for ${ticker} from stock-nse-india.`);
             return [];
         }
 
-        return Object.entries(timeSeries).map(([date, values]) => ({
-            date: date,
-            open: parseFloat(values['1. open']),
-            high: parseFloat(values['2. high']),
-            low: parseFloat(values['3. low']),
-            close: parseFloat(values['4. close']),
-            volume: parseInt(values['5. volume']),
-        })).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        return history.map(item => ({
+            date: item.CH_TIMESTAMP,
+            open: item.CH_OPENING_PRICE,
+            high: item.CH_TRADE_HIGH_PRICE,
+            low: item.CH_TRADE_LOW_PRICE,
+            close: item.CH_CLOSING_PRICE,
+            volume: item.CH_TOTAL_TRADED_VOLUME,
+        }));
 
     } catch (error) {
         console.error(`Error fetching historical data for ${ticker}:`, error);
