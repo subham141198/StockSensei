@@ -1,6 +1,6 @@
 'use client';
 
-import { format } from 'date-fns';
+import { format, isValid } from 'date-fns';
 import {
   Area,
   AreaChart,
@@ -65,7 +65,10 @@ export function StockChart({ data }: { data: StockData[] }) {
                         </div>
                     </>
                     )}
-                    labelFormatter={(label) => format(new Date(label), 'PP')}
+                    labelFormatter={(label) => {
+                      const date = new Date(label);
+                      return isValid(date) ? format(date, 'PP') : label;
+                    }}
                     indicator="dot"
                 />
                 }
