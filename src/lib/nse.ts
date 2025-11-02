@@ -3,8 +3,18 @@
 import { NseIndia } from 'stock-nse-india';
 import { unstable_noStore as noStore } from 'next/cache';
 import { sub } from 'date-fns';
+import axios from 'axios';
 
 const nse = new NseIndia();
+
+// Adding a user-agent header to mimic a browser request
+const axiosInstance = axios.create({
+  headers: {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.4758.102 Safari/537.36'
+  }
+});
+nse.getInstance = () => axiosInstance;
+
 
 export async function getStockDetails(ticker: string) {
   noStore();
@@ -44,7 +54,7 @@ export async function getStockHistoricalData(ticker: string) {
   try {
     const toDate = new Date();
     const fromDate = sub(toDate, { years: 1 });
-    
+
     const history = await nse.getEquityHistoricalData(ticker, {
       start: fromDate,
       end: toDate,
