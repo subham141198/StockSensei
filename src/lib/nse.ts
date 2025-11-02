@@ -42,8 +42,8 @@ export async function getStockDetails(ticker: string) {
 export async function getStockHistoricalData(ticker: string) {
   noStore();
   try {
-    const fromDate = new Date("2020-01-01");
-    const toDate = new Date("2023-12-31");
+    const toDate = new Date();
+    const fromDate = sub(toDate, { years: 1 });
     
     const history = await nse.getEquityHistoricalData(ticker, {
       start: fromDate,
