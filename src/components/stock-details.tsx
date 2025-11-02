@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getStockDetails, getStockHistoricalData } from '@/lib/nse';
+import { getStockDetails, getStockHistoricalData } from '@/lib/alpha-vantage';
 import {
   Card,
   CardContent,
@@ -15,13 +15,9 @@ import {
   Activity,
   ArrowDown,
   ArrowUp,
-  BadgePercent,
-  Calendar,
-  DollarSign,
-  ShieldCheck,
+  Briefcase,
   TrendingDown,
   TrendingUp,
-  Briefcase,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Skeleton } from './ui/skeleton';
@@ -47,7 +43,20 @@ function AIFallback() {
 export async function StockDetails({ ticker }: { ticker: string }) {
   const details = await getStockDetails(ticker);
 
-  const { info, priceInfo, metadata } = details;
+  if (!details) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Card className="p-8 text-center">
+          <CardTitle>Unable to fetch stock data</CardTitle>
+          <CardDescription>
+            There was an issue fetching data for {ticker}. The API limit might be reached.
+          </CardDescription>
+        </Card>
+      </div>
+    );
+  }
+
+  const { priceInfo, quote, overview } = details;
   const isPositive = priceInfo.change > 0;
   
   return (
@@ -55,7 +64,7 @@ export async function StockDetails({ ticker }: { ticker: string }) {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight font-headline sm:text-3xl">
-            {metadata.symbol}
+            {overview.Symbol}
             <span
               className={cn(
                 'ml-3 text-2xl',
@@ -65,7 +74,10 @@ export async function StockDetails({ ticker }: { ticker: string }) {
               {isPositive ? <TrendingUp className="inline-block h-7 w-7" /> : <TrendingDown className="inline-block h-7 w-7" />}
             </span>
           </h2>
-          <p className="text-muted-foreground">{info.companyName}</p>
+          <p className="text-muted-foreground">{overview.Name}</p>
+          <div className="mt-2 space-y-1 text-sm text-muted-foreground">
+            <div>GTT order: {quote['10. variation (GTT)']}</div>
+          </div>
         </div>
         <div className="text-right flex-shrink-0">
           <p className="text-3xl font-bold">
@@ -86,50 +98,51 @@ export async function StockDetails({ ticker }: { ticker: string }) {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StockSummaryCard
           title="Day's High / Low"
-          value={`₹${priceInfo.intraDayHighLow.max} / ₹${priceInfo.intraDayHighLow.min}`}
+          value={`₹${priceInfo.high} / ₹${priceInfo.low}`}
           icon={Activity}
           isPositive={isPositive}
         />
         <StockSummaryCard
           title="52W High"
-          value={`₹${priceInfo.weekHighLow.max}`}
+          value={`₹${overview['52WeekHigh']}`}
           icon={ArrowUp}
-          change={`on ${format(new Date(priceInfo.weekHighLow.maxDate), 'dd MMM yyyy')}`}
+          change={`on ${format(new Date(), 'dd MMM yyyy')}`}
         />
         <StockSummaryCard
           title="52W Low"
-          value={`₹${priceInfo.weekHighLow.min}`}
+          value={`₹${overview['52WeekLow']}`}
           icon={ArrowDown}
-          change={`on ${format(new Date(priceInfo.weekHighLow.minDate), 'dd MMM yyyy')}`}
+          change={`on ${format(new Date(), 'dd MMM yyyy')}`}
         />
         <StockSummaryCard
           title="Industry"
-          value={info.industry}
+          value={overview.Industry}
           icon={Briefcase}
         />
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Price History (1Y)</CardTitle>
-          <CardDescription>
-            Closing price and volume over the last year.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Suspense fallback={<ChartFallback />}>
-              <Chart ticker={ticker} />
+      <div className="grid grid-cols-1 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Price History (1Y)</CardTitle>
+            <CardDescription>
+              Closing price and volume over the last year.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Suspense fallback={<ChartFallback />}>
+                <Chart ticker={ticker} />
+            </Suspense>
+          </CardContent>
+        </Card>
+        
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Suspense fallback={<AIFallback />}>
+              <MarketSentiment ticker={ticker} />
           </Suspense>
-        </CardContent>
-      </Card>
-      
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Suspense fallback={<AIFallback />}>
-            <MarketSentiment ticker={ticker} />
-        </Suspense>
-        <Suspense fallback={<AIFallback />}>
-            <BuySellSignal ticker={ticker} />
-        </Suspense>
+          <Suspense fallback={<AIFallback />}>
+              <BuySellSignal ticker={ticker} />
+          </Suspense>
+        </div>
       </div>
     </div>
   );
