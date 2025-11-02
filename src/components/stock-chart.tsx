@@ -1,6 +1,6 @@
 'use client';
 
-import { format, isValid } from 'date-fns';
+import { format, isValid, parseISO } from 'date-fns';
 import {
   Area,
   Bar,
@@ -32,7 +32,7 @@ export function StockChart({ data }: { data: StockData[] }) {
   const chartData = data
     .map((item) => ({
       ...item,
-      date: new Date(item.date),
+      date: parseISO(item.date),
     }))
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 
@@ -80,8 +80,10 @@ export function StockChart({ data }: { data: StockData[] }) {
                 <XAxis
                     dataKey="date"
                     tickFormatter={(value) => {
-                        const date = new Date(value);
-                        return isValid(date) ? format(date, 'MMM yy') : '';
+                        if (isValid(value)) {
+                            return format(value, 'MMM yy');
+                        }
+                        return '';
                     }}
                     tickLine={false}
                     axisLine={false}
@@ -115,9 +117,11 @@ export function StockChart({ data }: { data: StockData[] }) {
                                 maximumFractionDigits: 2,
                             })}`;
                         }}
-                        labelFormatter={(label) => {
-                          const date = new Date(label);
-                          return isValid(date) ? format(date, 'PP') : label;
+                        labelFormatter={(label, payload) => {
+                            if (payload?.[0]?.payload?.date && isValid(payload[0].payload.date)) {
+                                return format(payload[0].payload.date, 'PP');
+                            }
+                            return label;
                         }}
                         indicator="dot"
                     />

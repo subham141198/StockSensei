@@ -1,5 +1,5 @@
 import { generateBuySellSignals } from '@/ai/flows/generate-buy-sell-signals';
-import { getStockHistoricalData } from '@/lib/alpha-vantage';
+import { getStockHistoricalData } from '@/lib/nse';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Badge } from './ui/badge';
 import { cn } from '@/lib/utils';

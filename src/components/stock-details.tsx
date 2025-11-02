@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getStockDetails, getStockHistoricalData } from '@/lib/alpha-vantage';
+import { getStockDetails, getStockHistoricalData } from '@/lib/nse';
 import {
   Card,
   CardContent,
@@ -49,7 +49,7 @@ export async function StockDetails({ ticker }: { ticker: string }) {
         <Card className="p-8 text-center">
           <CardTitle>Unable to fetch stock data</CardTitle>
           <CardDescription>
-            There was an issue fetching data for {ticker}. The API limit might be reached.
+            There was an issue fetching data for {ticker}. The API source might be temporarily unavailable.
           </CardDescription>
         </Card>
       </div>
