@@ -53,7 +53,7 @@ export async function getStockHistoricalData(ticker: string) {
   noStore();
   try {
     const toDate = new Date();
-    const fromDate = sub(toDate, { years: 1 });
+    const fromDate = sub(toDate, { days: 30 });
 
     const history = await nse.getEquityHistoricalData(ticker, {
       start: fromDate,
