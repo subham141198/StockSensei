@@ -123,9 +123,9 @@ export async function StockDetails({ ticker }: { ticker: string }) {
       <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Price History (1Y)</CardTitle>
+            <CardTitle>Price History (1M)</CardTitle>
             <CardDescription>
-              Closing price and volume over the last year.
+              Closing price and volume over the last month.
             </CardDescription>
           </CardHeader>
           <CardContent>
