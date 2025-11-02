@@ -1,67 +1,61 @@
 'use server';
 
 import { unstable_noStore as noStore } from 'next/cache';
-import { NseIndia } from 'stock-nse-india';
-import { sub, format as formatDate } from 'date-fns';
 
-const nse = new NseIndia();
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
+
+async function fetchFromAPI(endpoint: string, ticker: string) {
+    noStore();
+    try {
+        const res = await fetch(`${BASE_URL}/api/stock/${ticker}/${endpoint}`);
+        if (!res.ok) {
+            console.error(`Error fetching ${endpoint} for ${ticker}: ${res.status} ${res.statusText}`);
+            const errorBody = await res.text();
+            console.error('Error body:', errorBody);
+            return null;
+        }
+        return res.json();
+    } catch (error) {
+        console.error(`Exception fetching ${endpoint} for ${ticker}:`, error);
+        return null;
+    }
+}
+
 
 export async function getStockDetails(ticker: string) {
-  noStore();
-  try {
-    const details = await nse.getEquityDetails(ticker);
+  const details = await fetchFromAPI('details', ticker);
+  if (!details) return null;
 
-    if (!details) {
-      console.error(`No details found for ${ticker} from NSE.`);
-      return null;
-    }
+  const { info, priceInfo, metadata } = details;
+  const isPositive = priceInfo.change > 0;
 
-    const { info, priceInfo, metadata } = details;
-    const isPositive = priceInfo.change > 0;
-
-    return {
-      priceInfo: {
-        lastPrice: priceInfo.lastPrice,
-        change: priceInfo.change,
-        pChange: priceInfo.pChange,
-        high: priceInfo.intraDayHighLow.max,
-        low: priceInfo.intraDayHighLow.min,
-      },
-      quote: {
-        '10. variation (GTT)': info.purpose,
-      },
-      overview: {
-        Symbol: info.symbol,
-        Name: info.companyName,
-        '52WeekHigh': priceInfo.weekHighLow.max,
-        '52WeekLow': priceInfo.weekHighLow.min,
-        Industry: metadata.industry,
-      },
-    };
-  } catch (error) {
-    console.error(`Error fetching details for ${ticker} from NSE:`, error);
-    return null;
-  }
+  return {
+    priceInfo: {
+      lastPrice: priceInfo.lastPrice,
+      change: priceInfo.change,
+      pChange: priceInfo.pChange,
+      high: priceInfo.intraDayHighLow.max,
+      low: priceInfo.intraDayHighLow.min,
+    },
+    quote: {
+      '10. variation (GTT)': info.purpose,
+    },
+    overview: {
+      Symbol: info.symbol,
+      Name: info.companyName,
+      '52WeekHigh': priceInfo.weekHighLow.max,
+      '52WeekLow': priceInfo.weekHighLow.min,
+      Industry: metadata.industry,
+    },
+  };
 }
 
 export async function getStockHistoricalData(ticker: string) {
-  noStore();
-  try {
-    const toDate = new Date();
-    const fromDate = sub(toDate, { years: 1 });
-
-    const history = await nse.getEquityHistoricalData(ticker, {
-      start: fromDate,
-      end: toDate,
-    });
-
-    if (!history || history.length === 0) {
-      console.error(`No historical data found for ${ticker} from NSE.`);
-      return [];
-    }
+    const history = await fetchFromAPI('history', ticker);
+    if (!history) return [];
 
     return history
-      .map((item) => ({
+      .map((item: any) => ({
         date: item.CH_TIMESTAMP,
         open: item.CH_OPENING_PRICE,
         high: item.CH_TRADE_HIGH_PRICE,
@@ -69,9 +63,5 @@ export async function getStockHistoricalData(ticker: string) {
         close: item.CH_CLOSING_PRICE,
         volume: item.CH_TOT_TRADED_QTY,
       }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  } catch (error) {
-    console.error(`Error fetching historical data for ${ticker} from NSE:`, error);
-    return [];
-  }
+      .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
 }
