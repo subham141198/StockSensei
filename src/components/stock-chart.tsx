@@ -29,7 +29,12 @@ interface StockData {
 }
 
 export function StockChart({ data }: { data: StockData[] }) {
+  if (!data || data.length === 0) {
+    return <div className="flex h-[400px] items-center justify-center text-muted-foreground">No historical data available.</div>;
+  }
+  
   const chartData = data
+    .filter(item => item.date && isValid(parseISO(item.date))) // Filter out invalid/missing dates
     .map((item) => ({
       ...item,
       date: parseISO(item.date),
