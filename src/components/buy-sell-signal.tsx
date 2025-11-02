@@ -12,6 +12,7 @@ export async function BuySellSignal({ ticker }: { ticker: string }) {
     if (!historicalData || historicalData.length === 0) {
       return null;
     }
+    console.log("Historical Data Json",historicalData);
     const historicalDataString = JSON.stringify(historicalData.slice(0, 50)); // Use recent data for signal
     signalData = await generateBuySellSignals({
       ticker,
