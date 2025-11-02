@@ -3,7 +3,7 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import alpha from 'alphavantage';
 
-const alphavantage = alpha({ key: process.env.ALPHAVANTAGE_API_KEY! });
+const alphavantage = alpha({ key: process.env.ALPHAVANTAGE_API_KEY || 'demo' });
 
 // Helper to format large numbers
 const formatBillion = (value: number) => {
@@ -25,8 +25,8 @@ export async function getStockDetails(ticker: string) {
     // Note: The 'demo' API key for Alpha Vantage is limited.
     // Real applications should use a proper key.
     const [quoteData, overviewData] = await Promise.all([
-      alphavantage.quote(ticker, { datatype: 'json' }),
-      alphavantage.overview(ticker, { datatype: 'json' })
+      alphavantage.data.quote(ticker, { datatype: 'json' }),
+      alphavantage.data.overview(ticker, { datatype: 'json' })
     ]);
     
     const quote = quoteData['Global Quote'];
@@ -63,7 +63,7 @@ export async function getStockDetails(ticker: string) {
 export async function getStockHistoricalData(ticker: string) {
     noStore();
     try {
-        const history = await alphavantage.daily(ticker, {
+        const history = await alphavantage.data.daily(ticker, {
             outputsize: 'full',
             datatype: 'json',
         });
