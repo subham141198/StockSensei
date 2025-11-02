@@ -1,57 +1,55 @@
 'use server';
 
+import { NseIndia } from 'stock-nse-india';
 import { unstable_noStore as noStore } from 'next/cache';
+import { sub } from 'date-fns';
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:9002';
-
-async function fetchFromAPI(endpoint: string, ticker: string) {
-    noStore();
-    try {
-        const res = await fetch(`${BASE_URL}/api/stock/${ticker}/${endpoint}`);
-        if (!res.ok) {
-            console.error(`Error fetching ${endpoint} for ${ticker}: ${res.status} ${res.statusText}`);
-            const errorBody = await res.text();
-            console.error('Error body:', errorBody);
-            return null;
-        }
-        return res.json();
-    } catch (error) {
-        console.error(`Exception fetching ${endpoint} for ${ticker}:`, error);
-        return null;
-    }
-}
-
+const nse = new NseIndia();
 
 export async function getStockDetails(ticker: string) {
-  const details = await fetchFromAPI('details', ticker);
-  if (!details) return null;
+  noStore();
+  try {
+    const details = await nse.getEquityDetails(ticker);
+    if (!details) return null;
 
-  const { info, priceInfo, metadata } = details;
-  const isPositive = priceInfo.change > 0;
+    const { info, priceInfo, metadata } = details;
 
-  return {
-    priceInfo: {
-      lastPrice: priceInfo.lastPrice,
-      change: priceInfo.change,
-      pChange: priceInfo.pChange,
-      high: priceInfo.intraDayHighLow.max,
-      low: priceInfo.intraDayHighLow.min,
-    },
-    quote: {
-      '10. variation (GTT)': info.purpose,
-    },
-    overview: {
-      Symbol: info.symbol,
-      Name: info.companyName,
-      '52WeekHigh': priceInfo.weekHighLow.max,
-      '52WeekLow': priceInfo.weekHighLow.min,
-      Industry: metadata.industry,
-    },
-  };
+    return {
+      priceInfo: {
+        lastPrice: priceInfo.lastPrice,
+        change: priceInfo.change,
+        pChange: priceInfo.pChange,
+        high: priceInfo.intraDayHighLow.max,
+        low: priceInfo.intraDayHighLow.min,
+      },
+      quote: {
+        '10. variation (GTT)': info.purpose,
+      },
+      overview: {
+        Symbol: info.symbol,
+        Name: info.companyName,
+        '52WeekHigh': priceInfo.weekHighLow.max,
+        '52WeekLow': priceInfo.weekHighLow.min,
+        Industry: metadata.industry,
+      },
+    };
+  } catch (error) {
+    console.error(`Error fetching details for ${ticker} from NSE:`, error);
+    return null;
+  }
 }
 
 export async function getStockHistoricalData(ticker: string) {
-    const history = await fetchFromAPI('history', ticker);
+  noStore();
+  try {
+    const toDate = new Date();
+    const fromDate = sub(toDate, { years: 1 });
+
+    const history = await nse.getEquityHistoricalData(ticker, {
+      start: fromDate,
+      end: toDate,
+    });
+    
     if (!history) return [];
 
     return history
@@ -64,4 +62,8 @@ export async function getStockHistoricalData(ticker: string) {
         volume: item.CH_TOT_TRADED_QTY,
       }))
       .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  } catch (error) {
+    console.error(`Error fetching historical data for ${ticker} from NSE:`, error);
+    return [];
+  }
 }

@@ -34,7 +34,7 @@ export function StockChart({ data }: { data: StockData[] }) {
   }
   
   const chartData = data
-    .filter(item => item.date && isValid(parseISO(item.date))) // Filter out invalid/missing dates
+    .filter(item => item.date && typeof item.date === 'string' && isValid(parseISO(item.date))) // Ensure date is a valid string
     .map((item) => ({
       ...item,
       date: parseISO(item.date),
